@@ -65,12 +65,15 @@
                         <label for="student_class" class="form-label">Class</label>
                         <select class="form-control" id="student_class" name="student_class" required>
                             <option value="">Select a class</option>
-                            {% for class in form.student_class.queryset %}
+                            {% for class in form.fields.student_class.queryset %}
                                 <option value="{{ class.id }}" {% if form.student_class.value == class.id %}selected{% endif %}>
                                     {{ class.name }}
                                 </option>
                             {% endfor %}
                         </select>
+                        {% if form.student_class.help_text %}
+                            <div class="form-text">{{ form.student_class.help_text }}</div>
+                        {% endif %}
                     </div>
                     {% endif %}
                     

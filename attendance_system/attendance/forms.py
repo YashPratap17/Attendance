@@ -34,6 +34,7 @@ class StudentSignUpForm(UserCreationForm):
     student_class = forms.ModelChoiceField(
         queryset=StudentClass.objects.all(),
         required=True,
+        widget=forms.Select(attrs={'class': 'form-control'}),
         help_text="Select your class."
     )
 
