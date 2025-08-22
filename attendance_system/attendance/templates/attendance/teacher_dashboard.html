@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Teacher Dashboard</h2>
+    </div>
+    <div class="card-body">
+        {% if teacher_attendance %}
+            <div class="alert alert-info">
+                <strong>Your Login Time Today:</strong> {{ teacher_attendance.login_time|time:"H:i" }} on {{ teacher_attendance.date|date:"F d, Y" }}
+            </div>
+            <p><strong>Attendance Marked Today:</strong> 
+                {% if teacher_attendance.has_marked_attendance %}
+                    <span class="badge bg-success">Yes</span>
+                {% else %}
+                    <span class="badge bg-danger">No, please mark attendance.</span>
+                {% endif %}
+            </p>
+        {% endif %}
+
+        <hr>
+        <h3>Mark Attendance</h3>
+        
+        <!-- Form to select a class. Uses GET method to avoid accidental submissions. -->
+        <form method="get" action="{% url 'teacher_dashboard' %}">
+            <div class="mb-3">
+                <label for="student_class" class="form-label">Select Class to View Students:</label>
+                <div class="input-group">
+                    <select name="student_class" id="student_class" class="form-select">
+                        <option value="">--Select a Class--</option>
+                        {% for class in classes %}
+                            <option value="{{ class.id }}" {% if class.id|stringformat:"s" == selected_class_id %}selected{% endif %}>
+                                {{ class.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-outline-secondary" type="submit">Show Students</button>
+                </div>
+            </div>
+        </form>
+        
+        <!-- If a class is selected, show the form to mark attendance. -->
+        {% if students %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="student_class" value="{{ selected_class_id }}">
+            <h4>Students in Class</h4>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Present</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.user.get_full_name|default:student.user.username }}</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="student_{{ student.user.id }}" name="student_{{ student.user.id }}" checked>
+                                    <label class="form-check-label" for="student_{{ student.user.id }}"></label>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Attendance</button>
+        </form>
+        {% elif selected_class_id %}
+            <div class="alert alert-warning mt-3">No students found for the selected class.</div>
+            <div class="card-footer">
+    <a href="{% url 'manage_classes' %}" class="btn btn-info">Manage Classes</a>
+</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
